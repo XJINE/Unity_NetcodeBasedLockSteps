@@ -84,11 +84,19 @@ public class LockStepManager : NetworkBehaviour
     public bool EnableSendStep    { get; set; } = true; // For debugging.
     public bool EnableStep        { get; set; } = true; // For debugging.
 
-    private int _sendStepsPerFlame = 1;
+    private int _sendStepsPerFrame = 1;
     public  int  SendStepsPerFrame  // For debugging.
     {
-        get => _sendStepsPerFlame;
-        set => _sendStepsPerFlame = Mathf.Min(value, maxStepsPerFrame);
+        get => _sendStepsPerFrame;
+        set
+        {
+            _sendStepsPerFrame = Mathf.Clamp(value, 1, maxStepsPerFrame);
+            
+            if (maxStepsPerFrame < _sendStepsPerFrame * 2)
+            {
+                Debug.LogWarning($"Recommended: {nameof(SendStepsPerFrame)} * 2 <= {nameof(maxStepsPerFrame)}.");
+            }
+        }
     }
 
     public int   StepCountInServer   { get; private set; }
@@ -213,7 +221,7 @@ public class LockStepManager : NetworkBehaviour
 
         if (NetworkManager.IsServer)
         {
-            for (var i = 0; i < _sendStepsPerFlame; i++)
+            for (var i = 0; i < _sendStepsPerFrame; i++)
             {
                 SendStep();
             }
